@@ -1,31 +1,42 @@
 {
   "name": "emoji-aware",
-  "version": "3.1.1",
+  "version": "4.0.0",
   "description": "Emoji-aware unicode string utilities",
   "main": "emoji-aware.js",
+  "types": "emoji-aware.d.ts",
+  "files": [
+    "emoji-aware.js",
+    "emoji-aware.d.ts"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.34.5",
   "scripts": {
-    "test": "ava test/*.js",
-    "coverage": "nyc npm test && nyc report --reporter=text --reporter=lcov"
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "lint": "eslint . && prettier --check . && tsc",
+    "format": "prettier --write ."
   },
   "keywords": [
     "unicode",
     "emoji",
     "string",
-    "split"
+    "split",
+    "grapheme"
   ],
   "author": "Beau Gunderson <beau@beaugunderson.com> (https://beaugunderson.com/)",
   "license": "MIT",
-  "dependencies": {
-    "lodash.flattendeep": "^4.4.0",
-    "parsimmon": "^1.18.1"
-  },
-  "directories": {
-    "test": "test"
-  },
   "devDependencies": {
-    "ava": "^4.2.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.5",
+    "@vitest/coverage-istanbul": "^5.1.1",
     "emojilib": "^2.4.0",
-    "nyc": "^18.0.0"
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
   },
   "repository": {
     "type": "git",

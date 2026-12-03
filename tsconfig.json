@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"]
+  },
+  "include": ["emoji-aware.js", "emoji-aware.d.ts"]
+}

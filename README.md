@@ -8,59 +8,52 @@
 
 ## emoji-aware
 
-*Note:* Lodash's `toArray` (as of 4.0.0) and `split` (as of 4.9.0) functions
-now correctly split strings that contain emoji; so if that's all you need to do
-then [Lodash](https://lodash.com/) is a great fit.
-
 Emoji-aware unicode string utilities for JavaScript.
 
-You'll need these if you ever want to split strings that contain emoji.
+Splitting a string by code unit or code point breaks emoji apart: a family emoji is seven code points, a flag is two, and a skin tone is a separate code point after the emoji it modifies. `split` returns user-perceived characters (grapheme clusters) using `Intl.Segmenter`, so each emoji stays whole, and `isEmoji` tells you which of them are emoji.
 
-If you use naive methods for this (or packages that purport to split unicode
-strings correctly) you'll have trouble because emoji can span multiple
-characters/surrogate pairs.
-
-The longest emoji I'm aware of is specified by 4 "regular" emoji (one, a heart,
-with its own variation selector) with zero-width joiners in between them.
-That's 8 unicode characters as split by most libraries. This library will
-correctly split that emoji into one entry in the returned array of characters.
-
-(But the unicode portion probably needs
-[some more work](https://mathiasbynens.be/notes/javascript-unicode)).
-
-`emoji-aware` also includes a parser combinator-based parser for emoji that you
-can build on top of for your own parsing needs.
+No runtime dependencies. Requires Node 22 or later. Grapheme boundaries and emoji properties come from the Unicode data in the running Node, so new emoji work as soon as Node ships them.
 
 ## API
 
+Every function takes a string and throws a `TypeError` for anything else.
+
 ### `split`
 
-Split a string but keep emoji intact.
-
-#### Example
+Split a string into characters, keeping emoji intact.
 
 ```js
-var split = require('emoji-aware').split;
+const { split } = require('emoji-aware');
 
-var result = split('cats 😸 are the best');
+split('cats 😸 are the best')[5];
+// '😸'
 
-result[5] === '😸';
-// true
+split('👨‍👩‍👧‍👦🇺🇸');
+// ['👨‍👩‍👧‍👦', '🇺🇸']
 ```
 
-A starker example that uses Mathias Bynens' `getSymbols` with a
-[composed emoji](http://i.imgur.com/NUKsA1Y.png):
+### `isEmoji`
 
-![a screenshot of the output](http://i.imgur.com/Gdgsik5.png)
+Whether a string is exactly one emoji.
+
+```js
+const { isEmoji } = require('emoji-aware');
+
+isEmoji('🤷🏽‍♂️'); // true
+isEmoji('❤'); // true
+isEmoji('©'); // false
+isEmoji('©️'); // true
+isEmoji('😸😸'); // false
+```
+
+A character is an emoji when it starts with a pictographic code point (`\p{Extended_Pictographic}`), a skin tone, or a regional indicator (flag letter), or when it is a keycap such as `1️⃣`. Every emoji in Unicode's recommended list (`\p{RGI_Emoji}`) qualifies. `©`, `®`, `〰`, and `〽` count only with the emoji variation selector (U+FE0F), and anything carrying the text variation selector (U+FE0E) does not count.
 
 ### `onlyEmoji`
 
 Returns only the emoji contained in the string.
 
-#### Example
-
 ```js
-var onlyEmoji = require('emoji-aware').onlyEmoji;
+const { onlyEmoji } = require('emoji-aware');
 
 onlyEmoji('testing😸');
 // ['😸']
@@ -70,11 +63,43 @@ onlyEmoji('testing😸');
 
 Returns only the non-emoji contained in the string.
 
-#### Example
-
 ```js
-var withoutEmoji = require('emoji-aware').withoutEmoji;
+const { withoutEmoji } = require('emoji-aware');
 
 withoutEmoji('testing😸');
 // ['t', 'e', 's', 't', 'i', 'n', 'g']
 ```
+
+### `consoleFormat`
+
+Adds a space after each emoji, for terminals that draw an emoji one column wide.
+
+```js
+const { consoleFormat } = require('emoji-aware');
+
+consoleFormat('😸:');
+// '😸 :'
+```
+
+## Development
+
+```sh
+pnpm install
+pnpm test
+pnpm coverage # fails below 100%
+pnpm lint # eslint, prettier, tsc
+```
+
+## Changelog
+
+### 4.0.0
+
+- `split` returns grapheme clusters from `Intl.Segmenter`, so skin-tone ZWJ sequences such as 🤷🏽‍♂️ stay whole and combining marks stay with their base letter.
+- `split`, `onlyEmoji`, and `withoutEmoji` always return an array; lone surrogates and Hangul Jamo Extended-B no longer make them return `false`.
+- `consoleFormat` no longer throws on lone surrogates.
+- Arrows, math operators, box drawing, circled numbers, and other symbols that are not emoji are no longer reported as emoji.
+- Non-string input throws a `TypeError`.
+- About 100 times faster: `withoutEmoji` on 1 MB of text takes under 100 ms.
+- The Parsimmon parsers (`parsers/`, `lib/`) are removed, along with the `parsimmon` and `lodash.flattendeep` dependencies.
+- The npm package ships only the library and its type definitions.
+- Requires Node 22 or later.
